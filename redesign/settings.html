@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aissistant — Settings</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .wrap { padding: 24px; max-width: 760px; }
+    table { width: 100%; border-collapse: collapse; }
+    tr { border-bottom: 1px solid var(--divider); }
+    tr:hover { background: var(--hover); }
+    td { padding: 8px 10px; vertical-align: middle; }
+    td.key { width: 260px; color: var(--subtle); font-family: var(--mono); font-size: 0.85rem; }
+    td.val { font-family: var(--mono); font-size: 0.9rem; }
+    td.act { width: 40px; text-align: right; }
+    .pencil { background: none; border: none; color: var(--text); cursor: pointer; font-size: 0.9rem; opacity: 0.6; }
+    .pencil:hover { opacity: 1; }
+    .clickable { cursor: pointer; }
+    .placeholder { opacity: 0.5; font-style: italic; }
+    .helper { font-size: 0.7rem; color: var(--subtle); margin-top: 4px; }
+    select.input { font-family: var(--font); }
+    .toast { position: fixed; bottom: 24px; left: 24px; background: #e8e6df; color: #11151c; padding: 10px 16px; border-radius: 6px; font-size: 0.85rem; box-shadow: 0 4px 16px rgba(0,0,0,.4); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="star">✦</span> aissistant</div>
+      <nav class="nav">
+        <a href="ask.html">Ask</a>
+        <a href="tasks.html">Tasks</a>
+        <a href="graph.html">Graph</a>
+        <a class="active" href="settings.html">Settings</a>
+        <a href="sync.html">Sync</a>
+      </nav>
+    </aside>
+
+    <section class="main">
+      <div class="wrap">
+        <h2 class="h6" style="margin-bottom:16px">Settings</h2>
+
+        <div class="state-label" style="margin-top:0">State · table with masked secret, theme select, an empty value, and one row mid-edit</div>
+
+        <table>
+          <tbody>
+            <tr>
+              <td class="key">chat_api_key</td>
+              <td class="val">••••••••aa50</td>
+              <td class="act"><button class="pencil">✎</button></td>
+            </tr>
+            <tr>
+              <td class="key">chat_model</td>
+              <td class="val clickable">gemini-3-flash-preview</td>
+              <td class="act"><button class="pencil">✎</button></td>
+            </tr>
+            <tr>
+              <td class="key">theme</td>
+              <td class="val">
+                <select class="input" style="min-width:200px">
+                  <option selected>Ayu Dark</option>
+                  <option>Ayu Light</option>
+                  <option>Gruvbox</option>
+                  <option>Nord</option>
+                </select>
+              </td>
+              <td class="act"></td>
+            </tr>
+            <tr>
+              <td class="key">user_name</td>
+              <td class="val clickable"><span class="placeholder">(empty — click to set)</span></td>
+              <td class="act"><button class="pencil">✎</button></td>
+            </tr>
+            <!-- row in edit mode -->
+            <tr>
+              <td class="key">similarity_threshold</td>
+              <td class="val">
+                <input class="input" value="0.80" autofocus />
+                <div class="helper">Enter to save · Esc to cancel</div>
+              </td>
+              <td class="act"></td>
+            </tr>
+            <tr>
+              <td class="key">context_window_minutes</td>
+              <td class="val clickable">30</td>
+              <td class="act"><button class="pencil">✎</button></td>
+            </tr>
+            <tr>
+              <td class="key">max_tool_calls_live</td>
+              <td class="val clickable">5</td>
+              <td class="act"><button class="pencil">✎</button></td>
+            </tr>
+            <tr>
+              <td class="key">recency_half_life_days</td>
+              <td class="val clickable">45</td>
+              <td class="act"><button class="pencil">✎</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- save confirmation toast -->
+      <div class="toast">chat_model updated</div>
+    </section>
+  </div>
+</body>
+</html>

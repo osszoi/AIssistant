@@ -1,0 +1,24 @@
+# Rust build output
+/target/
+
+# Local data / personal stuff (aissistant stores these in XDG dirs, but never commit them)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+graph.html
+
+# Secrets / env
+.env
+*.token
+
+# Editor / OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+node_modules/
+app/dist/
+src-tauri/gen/

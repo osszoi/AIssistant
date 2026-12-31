@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aissistant — Sync</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .wrap { padding: 24px; max-width: 760px; display: flex; flex-direction: column; gap: 16px; }
+    .row { display: flex; gap: 8px; }
+    .status { display: flex; align-items: center; gap: 8px; color: var(--subtle); font-size: 0.9rem; }
+    .spinner { width: 14px; height: 14px; border: 2px solid var(--subtle); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .alert { background: #2a1416; border: 1px solid var(--red); color: #ffb3b8; border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; }
+    .logbox { padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.7; }
+    .schedbox { padding: 12px 14px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; }
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 20; }
+    .dialog { width: 460px; max-width: 90vw; }
+    .dlg-title { font-size: 1.15rem; font-weight: 600; padding: 16px 20px 0; }
+    .dlg-body { padding: 12px 20px; font-size: 0.9rem; color: var(--text); }
+    .dlg-actions { padding: 8px 16px 16px; display: flex; justify-content: flex-end; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="star">✦</span> aissistant</div>
+      <nav class="nav">
+        <a href="ask.html">Ask</a>
+        <a href="tasks.html">Tasks</a>
+        <a href="graph.html">Graph</a>
+        <a href="settings.html">Settings</a>
+        <a class="active" href="sync.html">Sync</a>
+      </nav>
+    </aside>
+
+    <section class="main">
+      <div class="wrap">
+        <h2 class="h6">Sync</h2>
+        <div class="muted" style="margin-top:-8px; font-size:0.9rem">Last synced: 6/19/2026, 2:31:05 PM</div>
+
+        <div class="row">
+          <button class="btn contained">Sync now</button>
+          <button class="btn outlined">Reprocess</button>
+          <button class="btn danger">Reset graph</button>
+        </div>
+
+        <div class="state-label" style="margin-top:8px">State · sync running</div>
+        <div class="status"><span class="spinner"></span> Running sync… (this can take a while)</div>
+
+        <div class="state-label">State · completed run log</div>
+        <div class="logbox paper-outlined">
+          <div>Syncing all sources…</div>
+          <div>Fetched: 7 stream(s) checked, 24 new item(s).</div>
+          <div>42 item(s) processed, 9 node(s) created, 3 merged, 15 edge mention(s). 2 todo(s) created, 1 updated.</div>
+        </div>
+
+        <div class="state-label">State · error</div>
+        <div class="alert">slack: invalid_auth — the stored token was revoked. Update it below.</div>
+
+        <h2 class="h6" style="margin-top:16px">Slack token</h2>
+        <div class="row">
+          <input class="input" type="password" placeholder="xoxp-…" />
+          <button class="btn outlined">Update</button>
+        </div>
+
+        <h2 class="h6" style="margin-top:16px">Schedule</h2>
+        <div class="schedbox paper-outlined">enabled · every 30 minutes · next run 2:55 PM
+systemd timer: aissistant-sync.timer (active)</div>
+        <div>
+          <button class="btn outlined">Apply configured cadence</button>
+        </div>
+      </div>
+
+      <!-- reset confirm dialog -->
+      <div class="state-label" style="padding:0 24px">State · reset-graph confirm dialog</div>
+      <div class="backdrop" style="position:relative; height:240px; margin:8px 24px 32px; border-radius:8px;">
+        <div class="dialog paper">
+          <div class="dlg-title">Wipe the graph?</div>
+          <div class="dlg-body">This deletes all extracted nodes, edges, and stored items. Sources, config, and sync cursors are kept. You can rebuild with a sync afterwards.</div>
+          <div class="dlg-actions">
+            <button class="btn">Cancel</button>
+            <button class="btn contained" style="background:var(--red)">Wipe it</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

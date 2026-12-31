@@ -1,0 +1,152 @@
+/* ============================================================
+   aissistant — design reference styles
+   Mirrors the live app (MUI + the "Ayu Dark" palette from theme.rs).
+   These static mockups exist to hand to Claude Design — they show
+   each section with mock data and its various UI states.
+   ============================================================ */
+
+:root {
+  --base: #0a0e14;
+  --surface: #1f2430;
+  --text: #bfbdb6;
+  --subtle: #565b66;
+  --accent: #ffb454;
+  --accent2: #ff8f40;
+  --green: #aad94c;
+  --yellow: #ffb454;
+  --red: #f07178;
+  --person: #59c2ff;
+  --topic: #aad94c;
+  --decision: #ffb454;
+  --task: #d2a6ff;
+
+  --paper: #1f2430;
+  --divider: #565b6655;
+  --hover: #ffffff0f;
+  --radius: 8px;
+  --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- app shell ---------- */
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+.sidebar {
+  width: 180px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+}
+.brand {
+  padding: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+.brand .star { color: var(--accent); }
+.nav { display: flex; flex-direction: column; padding: 0; }
+.nav a {
+  display: block;
+  padding: 8px 16px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.nav a:hover { background: var(--hover); }
+.nav a.active { background: var(--accent); color: var(--base); font-weight: 600; }
+
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ---------- generic components ---------- */
+.paper {
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+.paper-outlined {
+  background: transparent;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  background: var(--accent);
+  color: var(--base);
+  font-weight: 600;
+}
+.chip.outlined { background: transparent; border: 1px solid var(--divider); color: var(--text); font-weight: 400; }
+.chip.small { height: 20px; padding: 0 8px; font-size: 0.7rem; }
+
+.btn {
+  font-family: var(--font);
+  font-size: 0.875rem;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: none;
+}
+.btn:hover { background: var(--hover); }
+.btn.contained { background: var(--accent); color: var(--base); }
+.btn.contained:hover { background: var(--accent2); }
+.btn.outlined { border: 1px solid var(--divider); }
+.btn.danger { color: var(--red); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+.input {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--divider);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 0.9rem;
+  padding: 8px 12px;
+}
+.input:focus { outline: none; border-color: var(--accent); }
+.input::placeholder { color: var(--subtle); }
+
+.muted { color: var(--subtle); }
+.mono { font-family: var(--mono); }
+.h6 { font-size: 1.1rem; font-weight: 600; margin: 0; }
+
+/* a meta annotation that labels which UI state a block is demonstrating.
+   NOT part of the app — purely to orient the designer. */
+.state-label {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  text-transform: uppercase;
+  border-top: 1px dashed var(--divider);
+  padding-top: 8px;
+  margin: 28px 0 4px;
+  opacity: 0.85;
+}
+
+/* scrollbars to match the dark theme */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #ffffff1a; border-radius: 8px; }

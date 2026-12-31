@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aissistant — Ask</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* ---- conversation rail ---- */
+    .rail { width: 240px; flex-shrink: 0; border-right: 1px solid var(--divider); display: flex; flex-direction: column; }
+    .rail-head { display: flex; gap: 8px; align-items: center; padding: 8px; }
+    .rail-list { flex: 1; overflow: auto; }
+    .conv { padding: 8px 16px; cursor: pointer; }
+    .conv:hover { background: var(--hover); }
+    .conv.active { background: var(--hover); }
+    .conv .t { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .conv .d { font-size: 0.7rem; color: var(--subtle); }
+    .icon-btn { background: transparent; border: none; color: var(--text); cursor: pointer; font-size: 1.1rem; padding: 4px 8px; border-radius: 6px; }
+    .icon-btn:hover { background: var(--hover); }
+
+    /* ---- chat ---- */
+    .chat { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    .scroll { flex: 1; overflow: auto; padding: 16px 24px; }
+    .col { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    .bubble-user { align-self: flex-end; max-width: 75%; padding: 12px 16px; border-radius: 18px; background: var(--paper); box-shadow: 0 1px 3px rgba(0,0,0,.4); white-space: pre-wrap; }
+    .answer { align-self: stretch; line-height: 1.65; }
+    .answer p { margin: 8px 0; }
+    .answer p:first-child { margin-top: 0; }
+    .answer ul { margin: 8px 0; padding-left: 24px; }
+    .answer li { margin-bottom: 6px; }
+    .answer code { background: var(--base); padding: 2px 6px; border-radius: 6px; font-size: 0.875em; font-family: var(--mono); }
+    .answer strong { color: var(--text); }
+
+    .cite { display: inline-block; background: var(--paper); color: var(--accent); border-radius: 6px; padding: 0 5px; margin: 0 1px; font-size: 0.75em; font-weight: 600; cursor: help; vertical-align: 1px; }
+
+    .acc-summary { display: inline-flex; align-items: center; gap: 6px; color: var(--subtle); font-size: 0.875rem; cursor: pointer; }
+    .acc-summary .caret { font-size: 0.7rem; }
+    .acc-body { margin-top: 8px; }
+    .pre { margin: 0; padding: 12px; background: var(--base); border-radius: 8px; overflow: auto; font-size: 0.8rem; font-family: var(--mono); color: var(--text); }
+
+    .source-card { padding: 12px; margin-bottom: 8px; }
+    .src-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }
+    .rel { color: var(--green); }
+    .src-quote { margin-top: 6px; font-style: italic; color: var(--subtle); font-size: 0.9rem; }
+
+    /* tooltip shown in its open/hover state. content is all-inline (spans) on
+       purpose: block elements inside an inline anchor inside a <p> are invalid
+       HTML and the browser reflows them out of the popover. */
+    .tip-anchor { position: relative; display: inline-block; }
+    .tooltip { position: absolute; top: 160%; left: 0; width: 340px; background: #11151c; border: 1px solid var(--divider); border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.5); z-index: 10; font-size: 0.85rem; }
+    .tooltip:after { content: ""; position: absolute; bottom: 100%; left: 22px; border: 6px solid transparent; border-bottom-color: #11151c; }
+    .tooltip .src-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .tooltip .src-quote { display: block; margin-top: 6px; font-style: italic; color: var(--subtle); }
+
+    .approval { padding: 16px; border: 1px solid var(--yellow); border-radius: 18px; }
+    .approval .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .approval .bolt { color: var(--yellow); }
+
+    .status { display: flex; align-items: center; gap: 8px; color: var(--subtle); font-size: 0.9rem; }
+    .spinner { width: 14px; height: 14px; border: 2px solid var(--subtle); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cursor { color: var(--accent); animation: blink 1s step-end infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .inputbar { border-top: 1px solid var(--divider); padding: 16px 24px; }
+    .inputbar .row { max-width: 860px; margin: 0 auto; display: flex; gap: 8px; align-items: flex-end; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- nav -->
+    <aside class="sidebar">
+      <div class="brand"><span class="star">✦</span> aissistant</div>
+      <nav class="nav">
+        <a class="active" href="ask.html">Ask</a>
+        <a href="tasks.html">Tasks</a>
+        <a href="graph.html">Graph</a>
+        <a href="settings.html">Settings</a>
+        <a href="sync.html">Sync</a>
+      </nav>
+    </aside>
+
+    <!-- conversation rail -->
+    <aside class="rail">
+      <div class="rail-head">
+        <button class="btn outlined" style="flex:1">＋ New conversation</button>
+        <button class="icon-btn" title="Hide conversations">‹</button>
+      </div>
+      <div class="rail-list">
+        <div class="conv active"><div class="t">what did we respond to Grace about orders-api?</div><div class="d">14:32</div></div>
+        <div class="conv"><div class="t">The supplier's email — what was pending?</div><div class="d">Jun 18</div></div>
+        <div class="conv"><div class="t">invoice export issue</div><div class="d">Jun 16</div></div>
+        <div class="conv"><div class="t">who owns the search service?</div><div class="d">Jun 12</div></div>
+      </div>
+    </aside>
+
+    <!-- chat -->
+    <section class="chat">
+      <div class="scroll">
+        <div class="col">
+
+          <div class="state-label">State · question + answer, tools &amp; sources collapsed</div>
+
+          <div class="bubble-user">what did we respond to Grace this week about orders-api being down?</div>
+
+          <div class="answer">
+            <div class="acc-summary"><span class="caret">▾</span> 10 tool calls used</div>
+            <p style="margin-top:12px">Based on your Slack history, when <strong>Grace</strong> asked whether the <code>orders-api</code> was exposed in dev <span class="cite">F5</span><span class="cite">F15</span>, the finding was that the orders service had <strong>restarted 40 times</strong> <span class="cite">F16</span>.</p>
+            <p>Grace reported the endpoints weren't available <span class="cite">F15</span> and asked the backend team to confirm or fix the exposure <span class="cite">F7</span><span class="cite">F8</span>.</p>
+            <div class="acc-summary"><span class="caret">▾</span> Response gathered from 6 sources</div>
+          </div>
+
+          <div class="state-label">State · citation tooltip open (hover)</div>
+
+          <div class="answer" style="padding-bottom:120px">
+            <div>The orders service had restarted
+              <span class="tip-anchor"><span class="cite">F16</span><span class="tooltip"><span class="src-row"><span>orders-api</span> <span class="rel">—RESTARTED→</span> <span>40 times</span> <span class="muted">· #backend</span></span><span class="src-quote">“orders service has restarted 40 times, something is crashlooping”</span></span></span>
+              times in dev.</div>
+          </div>
+
+          <div class="state-label">State · sources accordion expanded</div>
+
+          <div class="answer">
+            <div class="acc-summary"><span class="caret">▴</span> Response gathered from 3 sources</div>
+            <div class="acc-body">
+              <div class="source-card paper-outlined">
+                <div class="src-row"><span class="chip small">F5</span> <span>Grace</span> <span class="rel">—ASKED_ABOUT→</span> <span>orders-api</span> <span class="muted">#backend</span></div>
+                <div class="src-quote">“are the orders-api endpoints already exposed in dev?”</div>
+              </div>
+              <div class="source-card paper-outlined">
+                <div class="src-row"><span class="chip small">F7</span> <span>Grace</span> <span class="rel">—REQUESTED→</span> <span>backend team</span> <span class="muted">#backend</span></div>
+                <div class="src-quote">“can backend confirm or fix the exposure please”</div>
+              </div>
+              <div class="source-card paper-outlined">
+                <div class="src-row"><span class="chip small">F16</span> <span>orders-api</span> <span class="rel">—RESTARTED→</span> <span>40 times</span> <span class="muted">#backend</span></div>
+                <div class="src-quote">“orders service has restarted 40 times, something is crashlooping”</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="state-label">State · tools accordion expanded</div>
+
+          <div class="answer">
+            <div class="acc-summary"><span class="caret">▴</span> 3 tool calls used</div>
+            <div class="acc-body">
+              <pre class="pre">$ kubectl get pods -n dev | grep orders
+$ kubectl describe deployment orders-api -n dev
+$ slack_search "orders-api exposed dev"</pre>
+            </div>
+          </div>
+
+          <div class="state-label">State · streaming a new answer</div>
+
+          <div class="bubble-user">did we offer any solution or is it pending still?</div>
+          <div class="answer">
+            <p>The backend team redeployed the orders service after finding it was crashlooping<span class="cursor">▌</span></p>
+          </div>
+          <div class="status"><span class="spinner"></span> Searching your memory…</div>
+
+          <div class="state-label">State · tool-use approval prompt (budget spent)</div>
+
+          <div class="approval">
+            <div class="hd"><span class="bolt">⚡</span> <strong>Tool use request</strong></div>
+            <p class="muted" style="margin:0 0 8px">The tool-call budget is spent — the model wants to run:</p>
+            <pre class="pre" style="margin-bottom:12px">$ kubectl rollout status deployment/orders-api -n dev</pre>
+            <div style="display:flex; gap:8px; align-items:center">
+              <input class="input" placeholder="Reason for denying (optional, fed back to the model)" />
+              <button class="btn">Deny</button>
+              <button class="btn contained">Allow</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="inputbar">
+        <div class="row">
+          <input class="input" placeholder="Ask your memory…" />
+          <button class="btn contained">Send</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

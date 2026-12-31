@@ -1,0 +1,18 @@
+[workspace]
+resolver = "2"
+members = ["crates/aiss-core", "crates/aiss-cli", "src-tauri"]
+# src-tauri needs the webkit2gtk system libs, so plain `cargo build` skips it;
+# it builds via `npm run tauri dev` once those are installed
+default-members = ["crates/aiss-core", "crates/aiss-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+async-trait = "0.1"
+anyhow = "1"

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aissistant — design reference</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .wrap { max-width: 860px; margin: 0 auto; padding: 48px 24px; }
+    .title { font-size: 2rem; font-weight: 700; margin: 0 0 4px; }
+    .title .star { color: var(--accent); }
+    .lead { color: var(--subtle); margin: 0 0 32px; font-size: 1rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .card { padding: 20px; text-decoration: none; color: var(--text); display: block; }
+    .card:hover { background: #ffffff08; }
+    .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .card p { margin: 0; color: var(--subtle); font-size: 0.85rem; line-height: 1.45; }
+    .card .arrow { color: var(--accent); }
+    .section-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--subtle); margin: 40px 0 12px; }
+    .swatches { display: flex; flex-wrap: wrap; gap: 12px; }
+    .sw { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-family: var(--mono); }
+    .sw .dot { width: 22px; height: 22px; border-radius: 6px; border: 1px solid #ffffff1a; }
+    .note { background: var(--paper); border-left: 3px solid var(--accent); border-radius: 6px; padding: 14px 16px; margin-top: 32px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 class="title"><span class="star">✦</span> aissistant</h1>
+    <p class="lead">Design reference — static mockups of every section with mock data and its UI states. Hand these to Claude Design to redesign the app.</p>
+
+    <div class="cards">
+      <a class="card paper" href="ask.html">
+        <h3>Ask <span class="arrow">→</span></h3>
+        <p>Chat over your memory. Conversation rail, answers with citations &amp; tools, tooltips, approval prompt, streaming.</p>
+      </a>
+      <a class="card paper" href="tasks.html">
+        <h3>Tasks <span class="arrow">→</span></h3>
+        <p>Kanban of auto-detected todos. Five columns, history of auto-moves, drag preview, add dialog.</p>
+      </a>
+      <a class="card paper" href="graph.html">
+        <h3>Graph <span class="arrow">→</span></h3>
+        <p>Force-directed memory graph. Typed nodes, edge labels on focus, legend, empty state.</p>
+      </a>
+      <a class="card paper" href="settings.html">
+        <h3>Settings <span class="arrow">→</span></h3>
+        <p>Config key/value table. Inline editing, theme select, masked secrets, save toast.</p>
+      </a>
+      <a class="card paper" href="sync.html">
+        <h3>Sync <span class="arrow">→</span></h3>
+        <p>Run sync / reprocess / reset. Progress log, errors, Slack token, schedule, confirm dialog.</p>
+      </a>
+    </div>
+
+    <div class="section-title">Palette — Ayu Dark (current default)</div>
+    <div class="swatches">
+      <div class="sw"><span class="dot" style="background:#0a0e14"></span> base</div>
+      <div class="sw"><span class="dot" style="background:#1f2430"></span> surface</div>
+      <div class="sw"><span class="dot" style="background:#bfbdb6"></span> text</div>
+      <div class="sw"><span class="dot" style="background:#565b66"></span> subtle</div>
+      <div class="sw"><span class="dot" style="background:#ffb454"></span> accent</div>
+      <div class="sw"><span class="dot" style="background:#ff8f40"></span> accent2</div>
+      <div class="sw"><span class="dot" style="background:#aad94c"></span> green</div>
+      <div class="sw"><span class="dot" style="background:#f07178"></span> red</div>
+      <div class="sw"><span class="dot" style="background:#59c2ff"></span> person</div>
+      <div class="sw"><span class="dot" style="background:#d2a6ff"></span> task</div>
+    </div>
+
+    <div class="note">
+      The app is a Tauri desktop app (React + MUI). It supports multiple themes; Ayu Dark is the default shown here.
+      Dashed <span class="mono" style="color:var(--accent)">STATE ·</span> labels inside the pages are annotations marking which
+      UI state each block demonstrates — they are not part of the product.
+    </div>
+  </div>
+</body>
+</html>

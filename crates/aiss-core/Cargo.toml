@@ -1,0 +1,25 @@
+[package]
+name = "aiss-core"
+version.workspace = true
+edition.workspace = true
+description = "Local-first multi-source GraphRAG memory system — core library"
+
+[lib]
+name = "aiss_core"
+
+[dependencies]
+tokio.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+async-trait.workspace = true
+anyhow.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+futures-util = "0.3"
+thiserror = "2"
+chrono = { version = "0.4", features = ["clock"] }
+directories = "5"
+fastembed = { version = "5", default-features = false, features = ["ort-download-binaries-rustls-tls", "hf-hub-rustls-tls"] }
+sqlite-vec = "0.1.9"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+quick-xml = "0.39"

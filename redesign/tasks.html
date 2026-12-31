@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>aissistant — Tasks</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .head { display: flex; gap: 8px; align-items: center; padding: 16px 24px; border-bottom: 1px solid var(--divider); }
+    .head .h6 { flex: 1; }
+    .content { flex: 1; overflow: auto; padding: 16px; }
+
+    .board { display: flex; gap: 16px; min-width: min-content; align-items: flex-start; }
+    .column { width: 280px; flex-shrink: 0; border-radius: 8px; background: #0e131b; }
+    .column.drop { outline: 2px dashed var(--accent); background: var(--hover); }
+    .col-head { display: flex; gap: 8px; align-items: center; padding: 12px; }
+    .col-head .name { font-weight: 600; font-size: 0.95rem; }
+    .col-cards { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+    .empty { color: var(--subtle); font-size: 0.75rem; padding: 0 4px 8px; }
+
+    .card { padding: 12px; border-left: 3px solid var(--st, var(--subtle)); user-select: none; cursor: grab; }
+    .card.ghost { opacity: 0.4; }
+    .card-top { display: flex; gap: 8px; align-items: flex-start; }
+    .card-title { font-weight: 600; font-size: 0.9rem; line-height: 1.35; flex: 1; }
+    .x { background: transparent; border: none; color: var(--subtle); cursor: pointer; font-size: 1.1rem; line-height: 1; }
+    .card-details { font-size: 0.85rem; color: var(--subtle); margin-top: 6px; }
+    .card-chips { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    .link { background: none; border: none; color: var(--subtle); cursor: pointer; font-size: 0.8rem; padding: 0 2px; }
+    .link:hover { text-decoration: underline; }
+
+    .history { margin-top: 10px; padding-left: 10px; border-left: 1px solid var(--divider); display: flex; flex-direction: column; gap: 8px; }
+    .hist-line { font-size: 0.72rem; color: var(--subtle); }
+    .hist-reason { font-size: 0.72rem; color: var(--subtle); }
+    .hist-quote { font-size: 0.72rem; font-style: italic; opacity: 0.8; }
+
+    /* floating drag preview */
+    .drag-preview { position: fixed; padding: 8px 10px; max-width: 260px; border-left: 3px solid var(--accent); box-shadow: 0 8px 24px rgba(0,0,0,.6); pointer-events: none; }
+    .drag-preview .card-title { font-size: 0.9rem; }
+
+    /* add dialog overlay */
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; z-index: 20; }
+    .dialog { width: 480px; max-width: 90vw; padding: 4px; }
+    .dialog .dlg-title { font-size: 1.15rem; font-weight: 600; padding: 16px 20px 0; }
+    .dialog .dlg-body { padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+    .dialog .dlg-actions { padding: 8px 16px 16px; display: flex; justify-content: flex-end; gap: 8px; }
+    .field-label { font-size: 0.75rem; color: var(--subtle); margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="star">✦</span> aissistant</div>
+      <nav class="nav">
+        <a href="ask.html">Ask</a>
+        <a class="active" href="tasks.html">Tasks</a>
+        <a href="graph.html">Graph</a>
+        <a href="settings.html">Settings</a>
+        <a href="sync.html">Sync</a>
+      </nav>
+    </aside>
+
+    <section class="main">
+      <div class="head">
+        <h2 class="h6">Tasks</h2>
+        <button class="btn">Refresh</button>
+        <button class="btn contained">＋ Add task</button>
+      </div>
+
+      <div class="content">
+        <div class="state-label" style="margin-top:0">State · resting board · one card with history expanded (Done)</div>
+        <div class="board">
+
+          <!-- Pending -->
+          <div class="column">
+            <div class="col-head"><span class="name">Pending</span><span class="chip small">2</span></div>
+            <div class="col-cards">
+              <div class="card paper-outlined" style="--st:var(--subtle)">
+                <div class="card-top"><div class="card-title">Tom to check the orders-api backend exposure, requested by Grace</div><button class="x">×</button></div>
+                <div class="card-chips"><span class="chip outlined small">#backend</span><span class="chip outlined small" style="opacity:.7">auto</span></div>
+              </div>
+              <div class="card paper-outlined" style="--st:var(--subtle)">
+                <div class="card-top"><div class="card-title">Reply to the supplier's email</div><button class="x">×</button></div>
+                <div class="card-details">Draft sent, waiting for the price list.</div>
+                <div class="card-chips"><span class="chip outlined small" style="opacity:.7">manual</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- In progress -->
+          <div class="column">
+            <div class="col-head"><span class="name">In progress</span><span class="chip small">1</span></div>
+            <div class="col-cards">
+              <div class="card paper-outlined" style="--st:var(--accent)">
+                <div class="card-top"><div class="card-title">Bob investigating the invoice export bug</div><button class="x">×</button></div>
+                <div class="card-chips"><span class="chip outlined small">#payments</span><span class="chip outlined small" style="opacity:.7">auto</span><button class="link">history (1)</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Blocked -->
+          <div class="column">
+            <div class="col-head"><span class="name">Blocked</span><span class="chip small">1</span></div>
+            <div class="col-cards">
+              <div class="card paper-outlined" style="--st:var(--yellow)">
+                <div class="card-top"><div class="card-title">Deploy search v2</div><button class="x">×</button></div>
+                <div class="card-details">Waiting for the new index to finish.</div>
+                <div class="card-chips"><span class="chip outlined small">#search</span><span class="chip outlined small" style="opacity:.7">auto</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Done (history open) -->
+          <div class="column">
+            <div class="col-head"><span class="name">Done</span><span class="chip small">1</span></div>
+            <div class="col-cards">
+              <div class="card paper-outlined" style="--st:var(--green)">
+                <div class="card-top"><div class="card-title">Fix the orders-api crashloop in dev</div><button class="x">×</button></div>
+                <div class="card-chips"><span class="chip outlined small">#backend</span><span class="chip outlined small" style="opacity:.7">auto</span><button class="link">hide</button></div>
+                <div class="history">
+                  <div>
+                    <div class="hist-line">created · <span style="color:var(--subtle)">pending</span> · sync · Jun 17</div>
+                    <div class="hist-reason">Service restarting 40 times, Tom to investigate.</div>
+                  </div>
+                  <div>
+                    <div class="hist-line">pending → <span style="color:var(--green)">done</span> · sync · Jun 19</div>
+                    <div class="hist-reason">Crashloop fixed by redeploy; endpoints up and confirmed.</div>
+                    <div class="hist-quote">“ok the orders-api issue is fixed, redeployed it and endpoints are up now”</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dismissed -->
+          <div class="column">
+            <div class="col-head"><span class="name">Dismissed</span><span class="chip small">1</span></div>
+            <div class="col-cards">
+              <div class="card paper-outlined" style="--st:var(--red)">
+                <div class="card-top"><div class="card-title">Migrate logging to the new lib</div><button class="x">×</button></div>
+                <div class="card-chips"><span class="chip outlined small">#general</span><span class="chip outlined small" style="opacity:.7">auto</span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="state-label">State · mid-drag · source card dimmed, target column highlighted, floating preview follows cursor</div>
+        <div class="board">
+          <div class="column">
+            <div class="col-head"><span class="name">Pending</span><span class="chip small">1</span></div>
+            <div class="col-cards">
+              <div class="card paper-outlined ghost" style="--st:var(--subtle)">
+                <div class="card-top"><div class="card-title">Tom to check the orders-api backend exposure</div><button class="x">×</button></div>
+                <div class="card-chips"><span class="chip outlined small">#backend</span><span class="chip outlined small" style="opacity:.7">auto</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="column drop">
+            <div class="col-head"><span class="name">In progress</span><span class="chip small">1</span></div>
+            <div class="col-cards">
+              <div class="card paper-outlined" style="--st:var(--accent)">
+                <div class="card-top"><div class="card-title">Bob investigating the invoice export bug</div><button class="x">×</button></div>
+                <div class="card-chips"><span class="chip outlined small">#payments</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card paper drag-preview" style="position:relative; left:0; top:0; margin:8px 0 0 40px;">
+          <div class="card-title">Tom to check the orders-api backend exposure</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- add task dialog (overlay) -->
+    <div class="state-label" style="padding:0 24px">State · add-task dialog open</div>
+    <div class="backdrop" style="position:relative; height:340px; margin:8px 24px 32px; border-radius:8px;">
+      <div class="dialog paper">
+        <div class="dlg-title">Add task</div>
+        <div class="dlg-body">
+          <div>
+            <div class="field-label">Title</div>
+            <input class="input" value="Follow up with QA on the discount edge case" />
+          </div>
+          <div>
+            <div class="field-label">Details (optional)</div>
+            <textarea class="input" rows="2">discount codes don't show in the cart — confirm expected behaviour</textarea>
+          </div>
+        </div>
+        <div class="dlg-actions">
+          <button class="btn">Cancel</button>
+          <button class="btn contained">Add</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

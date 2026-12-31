@@ -1,0 +1,22 @@
+[package]
+name = "aiss-app"
+version.workspace = true
+edition.workspace = true
+description = "Local-first multi-source GraphRAG memory system — desktop app"
+
+[lib]
+name = "aiss_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+aiss-core = { path = "../crates/aiss-core" }
+tauri = { version = "2", features = [] }
+tokio.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+async-trait.workspace = true
+anyhow.workspace = true
